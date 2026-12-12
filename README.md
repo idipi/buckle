@@ -2,6 +2,15 @@
 
 > **Buckle up your AI agents on macOS.**
 
+> **Status: personal experiment.** For real work use [Agent Safehouse](https://github.com/eugene1g/agent-safehouse) or Anthropic's [sandbox-runtime](https://github.com/anthropic-experimental/sandbox-runtime), which are more mature and better reviewed. If you still want to build something like this, keep the following in mind:
+>
+> * Restrict `mach-lookup` to an explicit list of services. An unrestricted lookup lets a sandboxed process start unsandboxed ones through `open` or `osascript`.
+> * Default to no network, or filter by domain through a real proxy. Open network access makes every readable file exfiltratable.
+> * Never grant `~/.config` as a whole. Allow specific subpaths only.
+> * Attached hardware is not isolated. The host kernel owns the USB stack, so an agent that can reflash a native-USB board can turn it into a keyboard (BadUSB) for the host. Keep device access opt-in and treat everything the agent produces, including firmware, as untrusted.
+> * Do not expose clipboard read to the agent. It leaks whatever you copied last, passwords included.
+> * The Seatbelt profile language is undocumented and `sandbox-exec` is deprecated, so test escapes instead of trusting the profile.
+
 A high-performance, kernel-level security sandbox and hardware capability broker for running AI coding agents, autonomous LLM workflows, and untrusted scripts on **macOS (Apple Silicon & Intel)**.
 
 Built in **100% pure native Rust** with direct FFI bindings to Apple's `libSystem.B.dylib` (`sandbox_init`). Operates **completely in-memory with zero temporary profile files on disk**, sub-millisecond startup overhead, and zero external runtime dependencies.
